@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Estadística - Intervalos de Confianza y Pruebas de Hipótesis</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora Estadística</h1>
+            <p>Intervalos de Confianza y Pruebas de Hipótesis</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" data-tab="intervalo">Intervalo de Confianza</button>
+            <button class="tab-button" data-tab="hipotesis">Prueba de Hipótesis</button>
+        </div>
+
+        <!-- Sección de Intervalo de Confianza -->
+        <div id="intervalo-tab" class="tab-content active">
+            <div class="card">
+                <h2>Intervalo de Confianza</h2>
+                
+                <div class="form-group">
+                    <label for="tipo-intervalo">Tipo de Intervalo:</label>
+                    <select id="tipo-intervalo">
+                        <option value="media">Media Poblacional (μ)</option>
+                        <option value="proporcion">Proporción (p)</option>
+                        <option value="diferencia-medias">Diferencia de Medias</option>
+                    </select>
+                </div>
+
+                <!-- Formulario para Media Poblacional -->
+                <div id="form-media" class="form-section">
+                    <div class="form-group">
+                        <label for="media-muestra">Media de la Muestra (x̄):</label>
+                        <input type="number" id="media-muestra" step="any" placeholder="Ej: 50.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="desviacion-media">Desviación Estándar (σ o s):</label>
+                        <input type="number" id="desviacion-media" step="any" placeholder="Ej: 5.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño-muestra-media">Tamaño de la Muestra (n):</label>
+                        <input type="number" id="tamaño-muestra-media" placeholder="Ej: 30">
+                    </div>
+                    <div class="form-group">
+                        <label for="nivel-confianza">Nivel de Confianza (%):</label>
+                        <select id="nivel-confianza">
+                            <option value="95" selected>95%</option>
+                            <option value="96">96%</option>
+                            <option value="97">97%</option>
+                            <option value="98">98%</option>
+                            <option value="99">99%</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="desviacion-conocida"> Desviación poblacional conocida (σ)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Formulario para Proporción -->
+                <div id="form-proporcion" class="form-section" style="display: none;">
+                    <div class="form-group">
+                        <label for="exitos">Número de Éxitos (x):</label>
+                        <input type="number" id="exitos" placeholder="Ej: 45">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño-muestra-proporcion">Tamaño de la Muestra (n):</label>
+                        <input type="number" id="tamaño-muestra-proporcion" placeholder="Ej: 100">
+                    </div>
+                    <div class="form-group">
+                        <label for="nivel-confianza-proporcion">Nivel de Confianza (%):</label>
+                        <select id="nivel-confianza-proporcion">
+                            <option value="95" selected>95%</option>
+                            <option value="96">96%</option>
+                            <option value="97">97%</option>
+                            <option value="98">98%</option>
+                            <option value="99">99%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Formulario para Diferencia de Medias -->
+                <div id="form-diferencia-medias" class="form-section" style="display: none;">
+                    <h3>Muestra 1</h3>
+                    <div class="form-group">
+                        <label for="media1">Media (x̄₁):</label>
+                        <input type="number" id="media1" step="any" placeholder="Ej: 50.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="desviacion1">Desviación Estándar (s₁):</label>
+                        <input type="number" id="desviacion1" step="any" placeholder="Ej: 5.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño1">Tamaño (n₁):</label>
+                        <input type="number" id="tamaño1" placeholder="Ej: 30">
+                    </div>
+                    <h3>Muestra 2</h3>
+                    <div class="form-group">
+                        <label for="media2">Media (x̄₂):</label>
+                        <input type="number" id="media2" step="any" placeholder="Ej: 48.3">
+                    </div>
+                    <div class="form-group">
+                        <label for="desviacion2">Desviación Estándar (s₂):</label>
+                        <input type="number" id="desviacion2" step="any" placeholder="Ej: 4.8">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño2">Tamaño (n₂):</label>
+                        <input type="number" id="tamaño2" placeholder="Ej: 35">
+                    </div>
+                    <div class="form-group">
+                        <label for="nivel-confianza-diferencia">Nivel de Confianza (%):</label>
+                        <select id="nivel-confianza-diferencia">
+                            <option value="95" selected>95%</option>
+                            <option value="96">96%</option>
+                            <option value="97">97%</option>
+                            <option value="98">98%</option>
+                            <option value="99">99%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calcularIntervalo()">Calcular Intervalo</button>
+
+                <div id="resultado-intervalo" class="resultado"></div>
+                <div class="chart-container">
+                    <canvas id="chart-intervalo"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Prueba de Hipótesis -->
+        <div id="hipotesis-tab" class="tab-content">
+            <div class="card">
+                <h2>Prueba de Hipótesis</h2>
+                
+                <div class="form-group">
+                    <label for="tipo-prueba">Tipo de Prueba:</label>
+                    <select id="tipo-prueba">
+                        <option value="media-simple">Media Poblacional (μ)</option>
+                        <option value="proporcion-simple">Proporción (p)</option>
+                        <option value="diferencia-medias-prueba">Diferencia de Medias</option>
+                    </select>
+                </div>
+
+                <!-- Formulario para Prueba de Media -->
+                <div id="form-prueba-media" class="form-section">
+                    <div class="form-group">
+                        <label for="hipotesis-nula">Hipótesis Nula (H₀): μ</label>
+                        <select id="hipotesis-nula">
+                            <option value="=">=</option>
+                            <option value=">=">≥</option>
+                            <option value="<=">≤</option>
+                        </select>
+                        <input type="number" id="valor-nulo-media" step="any" placeholder="Ej: 50">
+                    </div>
+                    <div class="form-group">
+                        <label for="media-muestra-prueba">Media de la Muestra (x̄):</label>
+                        <input type="number" id="media-muestra-prueba" step="any" placeholder="Ej: 52.3">
+                    </div>
+                    <div class="form-group">
+                        <label for="desviacion-prueba">Desviación Estándar (σ o s):</label>
+                        <input type="number" id="desviacion-prueba" step="any" placeholder="Ej: 5.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño-muestra-prueba">Tamaño de la Muestra (n):</label>
+                        <input type="number" id="tamaño-muestra-prueba" placeholder="Ej: 30">
+                    </div>
+                    <div class="form-group">
+                        <label for="nivel-significancia">Nivel de Significancia (α):</label>
+                        <select id="nivel-significancia">
+                            <option value="0.10">0.10 (10%)</option>
+                            <option value="0.05" selected>0.05 (5%)</option>
+                            <option value="0.01">0.01 (1%)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="desviacion-conocida-prueba"> Desviación poblacional conocida (σ)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Formulario para Prueba de Proporción -->
+                <div id="form-prueba-proporcion" class="form-section" style="display: none;">
+                    <div class="form-group">
+                        <label for="hipotesis-nula-proporcion">Hipótesis Nula (H₀): p</label>
+                        <select id="hipotesis-nula-proporcion">
+                            <option value="=">=</option>
+                            <option value=">=">≥</option>
+                            <option value="<=">≤</option>
+                        </select>
+                        <input type="number" id="valor-nulo-proporcion" step="any" placeholder="Ej: 0.5" min="0" max="1" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="exitos-prueba">Número de Éxitos (x):</label>
+                        <input type="number" id="exitos-prueba" placeholder="Ej: 45">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño-muestra-proporcion-prueba">Tamaño de la Muestra (n):</label>
+                        <input type="number" id="tamaño-muestra-proporcion-prueba" placeholder="Ej: 100">
+                    </div>
+                    <div class="form-group">
+                        <label for="nivel-significancia-proporcion">Nivel de Significancia (α):</label>
+                        <select id="nivel-significancia-proporcion">
+                            <option value="0.10">0.10 (10%)</option>
+                            <option value="0.05" selected>0.05 (5%)</option>
+                            <option value="0.01">0.01 (1%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Formulario para Diferencia de Medias (Prueba) -->
+                <div id="form-prueba-diferencia" class="form-section" style="display: none;">
+                    <div class="form-group">
+                        <label for="hipotesis-nula-diferencia">Hipótesis Nula (H₀): μ₁ - μ₂</label>
+                        <select id="hipotesis-nula-diferencia">
+                            <option value="=">=</option>
+                            <option value=">=">≥</option>
+                            <option value="<=">≤</option>
+                        </select>
+                        <input type="number" id="valor-nulo-diferencia" step="any" placeholder="Ej: 0">
+                    </div>
+                    <h3>Muestra 1</h3>
+                    <div class="form-group">
+                        <label for="media1-prueba">Media (x̄₁):</label>
+                        <input type="number" id="media1-prueba" step="any" placeholder="Ej: 50.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="desviacion1-prueba">Desviación Estándar (s₁):</label>
+                        <input type="number" id="desviacion1-prueba" step="any" placeholder="Ej: 5.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño1-prueba">Tamaño (n₁):</label>
+                        <input type="number" id="tamaño1-prueba" placeholder="Ej: 30">
+                    </div>
+                    <h3>Muestra 2</h3>
+                    <div class="form-group">
+                        <label for="media2-prueba">Media (x̄₂):</label>
+                        <input type="number" id="media2-prueba" step="any" placeholder="Ej: 48.3">
+                    </div>
+                    <div class="form-group">
+                        <label for="desviacion2-prueba">Desviación Estándar (s₂):</label>
+                        <input type="number" id="desviacion2-prueba" step="any" placeholder="Ej: 4.8">
+                    </div>
+                    <div class="form-group">
+                        <label for="tamaño2-prueba">Tamaño (n₂):</label>
+                        <input type="number" id="tamaño2-prueba" placeholder="Ej: 35">
+                    </div>
+                    <div class="form-group">
+                        <label for="nivel-significancia-diferencia">Nivel de Significancia (α):</label>
+                        <select id="nivel-significancia-diferencia">
+                            <option value="0.10">0.10 (10%)</option>
+                            <option value="0.05" selected>0.05 (5%)</option>
+                            <option value="0.01">0.01 (1%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calcularPruebaHipotesis()">Calcular Prueba de Hipótesis</button>
+
+                <div id="resultado-hipotesis" class="resultado"></div>
+                <div class="chart-container">
+                    <canvas id="chart-hipotesis"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
